@@ -3,7 +3,7 @@ Tetris
 
 You can usually try the working latest version at: 
 
-http://tamas-szabo.com/tetris/
+https://tamas-szabo.com/demos/tetris/
 
 Why?
 ----
