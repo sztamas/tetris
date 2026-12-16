@@ -49,3 +49,25 @@ h1 {
 #tetris-matrix {
   border: 3px solid red;
 }
+
+/* As wide as the board, and right under it */
+footer {
+  width: 300px;
+  padding-top: 15px;
+  padding-bottom: 30px;
+  font-size: 12px;
+}
+
+footer > span {
+  position: relative;
+  top: 3px;
+}
+
+footer > a > img {
+  vertical-align: middle;
+  height: 20px;
+}
+
+footer > a {
+  float: right;
+}
