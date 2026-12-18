@@ -5,6 +5,19 @@ You can usually try the working latest version at:
 
 https://tamas-szabo.com/demos/tetris/
 
+Running it
+----------
+
+With [Leiningen](https://leiningen.org/) and Java (an LTS release; 25 in CI):
+
+    lein cljsbuild once release
+    python3 -m http.server -d resources/public 8000
+
+Then open http://localhost:8000/. The build writes `resources/public/js/tetris_prod.js`,
+which isn't committed: GitHub Actions builds it on every deploy
+(`.github/workflows/deploy.yml`). Pushes to `next_release` deploy to UAT and pushes to
+`master` to production.
+
 Why?
 ----
 
