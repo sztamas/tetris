@@ -1,5 +1,7 @@
 /target
 /resources/public/js/compiled
+# Built by lein cljsbuild once release, in CI on every deploy
+/resources/public/js/tetris_prod.js
 
 .*.swp
 
