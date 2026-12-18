@@ -57,13 +57,36 @@ jobs:
         with:
           persist-credentials: false
 
-      # Nothing to compile here: resources/public/js/tetris_prod.js is the ClojureScript
-      # release build (lein cljsbuild once release), committed. resources/public goes up,
-      # without the development page.
+      # A long-term-support Java, already on the runner, rather than the newest: the Closure
+      # Compiler calls Java internals (sun.misc.Unsafe) that newer releases are removing.
+      - name: Use Java 25
+        run: echo "JAVA_HOME=${JAVA_HOME_25_X64}" >> "$GITHUB_ENV"
+
+      # Leiningen isn't on GitHub's runners. The release jar is checked against its SHA-256
+      # (the digest GitHub publishes for the release asset), and the lein script, checked
+      # too, only starts it: with LEIN_JAR set, it downloads nothing itself.
+      - name: Install Leiningen
+        env:
+          LEIN_RELEASE: 2.13.1
+        run: |
+          dir="${RUNNER_TEMP}/lein"
+          mkdir -p "$dir"
+          curl -fsSLo "${dir}/lein" "https://raw.githubusercontent.com/technomancy/leiningen/${LEIN_RELEASE}/bin/lein"
+          curl -fsSLo "${dir}/leiningen.jar" "https://github.com/technomancy/leiningen/releases/download/${LEIN_RELEASE}/leiningen-${LEIN_RELEASE}-standalone.jar"
+          echo "61cf3a0786748238bc7d78e24b77a875d8c4c0704c3bc11f7180e979b46bcc2c  ${dir}/lein" | sha256sum -c
+          echo "2e4c36cbaef717d0fa589a1f95e4c526a1cb6c35b48dc92e6dbb30d6f8595b5c  ${dir}/leiningen.jar" | sha256sum -c
+          chmod +x "${dir}/lein"
+          echo "$dir" >> "$GITHUB_PATH"
+          echo "LEIN_JAR=${dir}/leiningen.jar" >> "$GITHUB_ENV"
+
+      # Compiles src/ into resources/public/js/tetris_prod.js (the versions are in
+      # project.clj), then copies resources/public without the development page and the
+      # compiler's intermediate files.
       - name: Build
         run: |
+          lein cljsbuild once release
           cp -R resources/public build
-          rm build/index-dev.html
+          rm -r build/index-dev.html build/js/compiled
 
       # Page view counting for the whole site lives in its /goatcounter.js (the
       # tamas-szabo.com repo); the app only needs the tag that loads it.
